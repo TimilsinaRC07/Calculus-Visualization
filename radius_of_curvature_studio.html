@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Radius of Curvature Studio: Cartesian, Parametric & Polar Curves</title>
+<style>
+  :root {
+    --bg-main: #0b1120;
+    --bg-panel: #111827;
+    --bg-card: #1e293b;
+    --bg-card-hover: #263349;
+    --border: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-cyan: #38bdf8;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --accent-violet: #a78bfa;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* Header Bar */
+  header {
+    background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .header-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .brand h1 span.badge {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .brand p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .tab-btn {
+    background: var(--bg-panel);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    padding: 0.48rem 0.85rem;
+    border-radius: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
+
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+
+  .ref-btn {
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 0.48rem 0.85rem;
+    border-radius: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .ref-btn:hover {
+    background: rgba(16, 185, 129, 0.24);
+  }
+
+  /* Main Studio Layout */
+  .studio-container {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem 3rem;
+  }
+
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1080px) {
+    .workspace-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left Canvas Panel */
+  .canvas-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .hud-bar {
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .hud-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 560px;
+    background: radial-gradient(circle at center, #131c31 0%, #090d16 100%);
+    cursor: grab;
+  }
+
+  .canvas-wrapper:active {
+    cursor: grabbing;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .canvas-footer {
+    background: rgba(15, 23, 42, 0.95);
+    border-top: 1px solid var(--border);
+    padding: 0.65rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .mode-hint {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+
+  .canvas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ctrl-btn {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ctrl-btn:hover {
+    background: var(--bg-card-hover);
+  }
+
+  .ctrl-btn.active {
+    background: rgba(245, 158, 11, 0.18);
+    color: var(--accent-amber);
+    border-color: var(--accent-amber);
+  }
+
+  /* Right Inspector Panel */
+  .inspector-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    padding: 1.1rem 1.2rem;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.65rem;
+    gap: 0.5rem;
+  }
+
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .pill {
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .pill-cyan {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent-cyan);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
+  .curve-eq-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--accent-cyan);
+    margin: 0.5rem 0;
+  }
+
+  .curve-desc {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.45rem;
+  }
+
+  .domain-tag {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  /* Sliders */
+  .slider-group {
+    margin-top: 0.85rem;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .slider-label-row span:first-child {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .slider-val {
+    font-family: var(--font-mono);
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+    height: 6px;
+    background: var(--bg-card);
+    border-radius: 4px;
+  }
+
+  /* Checkboxes */
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 540px) {
+    .toggle-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 0.48rem 0.65rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-item input {
+    accent-color: var(--accent-cyan);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  /* Live Readout Grid */
+  .readout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+
+  .readout-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .readout-box.full {
+    grid-column: 1 / -1;
+  }
+
+  .readout-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    margin-bottom: 0.2rem;
+  }
+
+  .readout-value {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* Reference Sheet Section */
+  .reference-section {
+    margin-top: 2rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    padding: 1.35rem;
+  }
+
+  .reference-section h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .reference-section p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    text-align: left;
+  }
+
+  th, td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--bg-card);
+    color: var(--accent-cyan);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  td.mono {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  tr:hover td {
+    background: rgba(30, 41, 59, 0.45);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Radius of Curvature Studio <span class="badge">Engineering Math</span></h1>
+      <p>Interactive Explorer for Osculating Circles, Curvature (&kappa;), Evolutes &amp; Coordinate Forms</p>
+    </div>
+    <nav class="nav-tabs" id="curveTabs">
+      <button class="tab-btn active" data-curve="parabola">1. Parabola (Cartesian)</button>
+      <button class="tab-btn" data-curve="cycloid">2. Cycloid (Parametric)</button>
+      <button class="tab-btn" data-curve="ellipse">3. Ellipse (Parametric)</button>
+      <button class="tab-btn" data-curve="catenary">4. Catenary (Hyperbolic)</button>
+      <button class="tab-btn" data-curve="cardioid">5. Cardioid (Polar)</button>
+      <a class="ref-btn" href="#reference-sheet">Reference Sheet &darr;</a>
+    </nav>
+  </div>
+</header>
+
+<main class="studio-container">
+  <div class="workspace-grid">
+    <!-- Left Interactive Canvas -->
+    <section class="canvas-panel">
+      <div class="hud-bar">
+        <div class="hud-item">
+          <span class="dot" style="background:#38bdf8;"></span>
+          <span id="hudPoint">P(x, y) = (1.00, 0.50)</span>
+        </div>
+        <div class="hud-item">
+          <span class="dot" style="background:#f59e0b;"></span>
+          <span id="hudRho">&rho; = 2.83</span>
+        </div>
+        <div class="hud-item">
+          <span class="dot" style="background:#f43f5e;"></span>
+          <span id="hudCenter">C(&alpha;, &beta;) = (-1.00, 2.50)</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="studioCanvas"></canvas>
+      </div>
+
+      <div class="canvas-footer">
+        <div class="mode-hint" id="modeStatus">CARTESIAN CURVE &bull; Drag: Pan &bull; Scroll: Zoom</div>
+        <div class="canvas-actions">
+          <button class="ctrl-btn" id="btnAnimate">&#9654; Animate Sweep</button>
+          <button class="ctrl-btn active" id="btnLabels">Labels: ON</button>
+          <button class="ctrl-btn" id="btnResetView">Reset View</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Controls & Live Readouts -->
+    <aside class="inspector-panel">
+      <!-- Curve Info Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="curveTitle">Parabola</h2>
+          <span class="pill pill-cyan" id="curveFormBadge">CARTESIAN y = f(x)</span>
+        </div>
+        <div class="curve-eq-box" id="curveEquation">y = a &middot; x&sup2;</div>
+        <p class="curve-desc" id="curveDesc">
+          Models suspension bridge main cables, parabolic reflectors, and projectile trajectories. Minimum radius of curvature occurs at the vertex (0, 0) where &rho; = 1/(2a).
+        </p>
+        <div class="domain-tag" id="curveDomain">Parameter Domain: x &isin; [-3.5, 3.5]</div>
+      </div>
+
+      <!-- Active Parameters -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Active Parameters</h3>
+          <button class="ctrl-btn" id="btnResetParams">Reset Point</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span id="paramLabel">Point Parameter (x)</span>
+            <span class="slider-val" id="paramVal">1.00</span>
+          </div>
+          <input type="range" id="paramSlider" min="-3.5" max="3.5" step="0.01" value="1.00" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span id="shapeALabel">Shape Constant (a)</span>
+            <span class="slider-val" id="shapeAVal">0.50</span>
+          </div>
+          <input type="range" id="shapeASlider" min="0.2" max="2.5" step="0.05" value="0.50" />
+        </div>
+
+        <div class="slider-group" id="shapeBGroup" style="display:none;">
+          <div class="slider-label-row">
+            <span id="shapeBLabel">Semi-Minor Axis (b)</span>
+            <span class="slider-val" id="shapeBVal">1.80</span>
+          </div>
+          <input type="range" id="shapeBSlider" min="0.5" max="3.5" step="0.05" value="1.80" />
+        </div>
+      </div>
+
+      <!-- Geometric Overlays -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Geometric Overlays &amp; Guides</h3>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item">
+            <input type="checkbox" id="chkOsculating" checked />
+            <span>Osculating Circle (R = &rho;)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkRadiusLine" checked />
+            <span>Radius Segment (CP)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkVectors" checked />
+            <span>Unit Tangent &amp; Normal (T&#770;, N&#770;)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkEvolute" checked />
+            <span>Evolute (Locus of C)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkProjections" checked />
+            <span>Coordinate Projections</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Formulas & Live Calculations -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Formulas &amp; Live Calculations</h3>
+          <span class="pill">REAL-TIME</span>
+        </div>
+        <div class="curve-eq-box" id="rhoFormulaBox" style="font-size:0.8rem; color:#f8fafc;">
+          &rho; = [1 + (dy/dx)&sup2;]^(3/2) / |d&sup2;y/dx&sup2;|
+        </div>
+        <div class="readout-grid">
+          <div class="readout-box">
+            <div class="readout-label">Radius of Curvature (&rho;)</div>
+            <div class="readout-value" style="color:#f59e0b;" id="valRho">2.8284</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-label">Curvature (&kappa; = 1/&rho;)</div>
+            <div class="readout-value" style="color:#10b981;" id="valKappa">0.3536</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-label">Point on Curve P(x, y)</div>
+            <div class="readout-value" style="color:#38bdf8;" id="valP">(1.00, 0.50)</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-label">Center of Curvature C(&alpha;, &beta;)</div>
+            <div class="readout-value" style="color:#f43f5e;" id="valC">(-1.00, 2.50)</div>
+          </div>
+          <div class="readout-box full">
+            <div class="readout-label" id="derivLabel">Derivatives (dy/dx, d&sup2;y/dx&sup2;)</div>
+            <div class="readout-value" id="valDerivs">y' = 1.0000, &nbsp; y'' = 1.0000</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Reference Sheet Section -->
+  <section class="reference-section" id="reference-sheet">
+    <h2>Radius of Curvature Reference Sheet</h2>
+    <p>Side-by-side comparison of formulas across Cartesian, Parametric, Polar, and Intrinsic coordinate representations in Engineering Mathematics.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Representation</th>
+            <th>Curve Equation</th>
+            <th>Radius of Curvature (&rho;)</th>
+            <th>Center of Curvature (&alpha;, &beta;)</th>
+            <th>Engineering Application</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Cartesian</strong></td>
+            <td class="mono">y = f(x)</td>
+            <td class="mono">&rho; = [1 + (y')&sup2;]^(3/2) / |y''|</td>
+            <td class="mono">&alpha; = x - y'[1 + (y')&sup2;]/y''<br>&beta; = y + [1 + (y')&sup2;]/y''</td>
+            <td>Beam deflection (EI/M = &rho;), parabolic suspension cables, highway vertical curves</td>
+          </tr>
+          <tr>
+            <td><strong>2. Parametric</strong></td>
+            <td class="mono">x = x(t), y = y(t)</td>
+            <td class="mono">&rho; = (x'&sup2; + y'&sup2;)^(3/2) / |x'y'' - y'x''|</td>
+            <td class="mono">&alpha; = x - y'(x'&sup2; + y'&sup2;)/(x'y'' - y'x'')<br>&beta; = y + x'(x'&sup2; + y'&sup2;)/(x'y'' - y'x'')</td>
+            <td>Cycloidal gear teeth, elliptical arches, robotic trajectory planning</td>
+          </tr>
+          <tr>
+            <td><strong>3. Polar</strong></td>
+            <td class="mono">r = f(&theta;)</td>
+            <td class="mono">&rho; = (r&sup2; + r'&sup2;)^(3/2) / |r&sup2; + 2r'&sup2; - r&middot;r''|</td>
+            <td class="mono">Convert to x = r cos&theta;, y = r sin&theta;<br>and apply parametric normal offset</td>
+            <td>Cam &amp; follower profiles (cardioid), spiral transition tracks, orbital mechanics</td>
+          </tr>
+          <tr>
+            <td><strong>4. Intrinsic / Vector</strong></td>
+            <td class="mono">r(s) or s = f(&psi;)</td>
+            <td class="mono">&rho; = |ds / d&psi;| = 1 / |dT&#770;/ds|</td>
+            <td class="mono">C = r + &rho;&middot;N&#770;</td>
+            <td>Railway clothoid transition spirals where curvature varies linearly with arc length</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const canvas = document.getElementById("studioCanvas");
+  const ctx = canvas.getContext("2d");
+  const wrapper = document.getElementById("canvasWrapper");
+
+  // Curve definitions with analytical derivatives for exact engineering precision
+  const CURVES = {
+    parabola: {
+      title: "Parabola",
+      badge: "CARTESIAN y = f(x)",
+      modeText: "CARTESIAN CURVE",
+      eq: "y = a · x²",
+      rhoFormula: "ρ = [1 + (dy/dx)²]^(3/2) / |d²y/dx²|",
+      desc: "Models suspension bridge main cables, parabolic reflectors, and projectile trajectories. Minimum radius of curvature occurs at the vertex (0, 0) where ρ = 1/(2a).",
+      domainText: "Parameter Domain: x ∈ [-3.5, 3.5]",
+      derivLabel: "Derivatives (dy/dx, d²y/dx²)",
+      paramLabel: "Point X-Coordinate (x)",
+      paramMin: -3.5, paramMax: 3.5, paramStep: 0.01, paramDefault: 1.0,
+      aLabel: "Curvature Scale (a)", aMin: 0.2, aMax: 2.0, aStep: 0.05, aDefault: 0.5,
+      hasB: false,
+      tRange: [-4.2, 4.2],
+      eval(t, a) {
+        const x = t;
+        const y = a * t * t;
+        const dx = 1;
+        const dy = 2 * a * t;
+        const ddx = 0;
+        const ddy = 2 * a;
+        return { x, y, dx, dy, ddx, ddy, derivText: `dy/dx = ${dy.toFixed(4)},  d²y/dx² = ${ddy.toFixed(4)}` };
+      }
+    },
+    cycloid: {
+      title: "Cycloid",
+      badge: "PARAMETRIC (x(t), y(t))",
+      modeText: "PARAMETRIC CURVE",
+      eq: "x = a(t - sin t),   y = a(1 - cos t)",
+      rhoFormula: "ρ = (x'² + y'²)^(3/2) / |x'y'' - y'x''| = 4a·sin(t/2)",
+      desc: "Traced by a point on a rolling wheel of radius a. Used in cycloidal gear drives and brachistochrone chutes; its evolute is an identical shifted cycloid.",
+      domainText: "Parameter Domain: t ∈ [0.15, 2π - 0.15] rad",
+      derivLabel: "Parametric Derivatives (dx/dt, dy/dt)",
+      paramLabel: "Rolling Angle (t rad)",
+      paramMin: 0.15, paramMax: 6.13, paramStep: 0.01, paramDefault: 2.2,
+      aLabel: "Rolling Wheel Radius (a)", aMin: 0.5, aMax: 2.0, aStep: 0.05, aDefault: 1.1,
+      hasB: false,
+      tRange: [0.05, Math.PI * 2 - 0.05],
+      eval(t, a) {
+        const x = a * (t - Math.sin(t)) - Math.PI * a; // centered around origin
+        const y = a * (1 - Math.cos(t));
+        const dx = a * (1 - Math.cos(t));
+        const dy = a * Math.sin(t);
+        const ddx = a * Math.sin(t);
+        const ddy = a * Math.cos(t);
+        return { x, y, dx, dy, ddx, ddy, derivText: `dx/dt = ${dx.toFixed(4)},  dy/dt = ${dy.toFixed(4)}` };
+      }
+    },
+    ellipse: {
+      title: "Ellipse",
+      badge: "PARAMETRIC (a cos t, b sin t)",
+      modeText: "PARAMETRIC CURVE",
+      eq: "x = a cos t,   y = b sin t",
+      rhoFormula: "ρ = (a²sin²t + b²cos²t)^(3/2) / (a·b)",
+      desc: "Used in masonry bridge arches, planetary orbits, and cam profiles. Evolute forms a four-cusped astroid: (ax)^(2/3) + (by)^(2/3) = (a² - b²)^(2/3).",
+      domainText: "Parameter Domain: t ∈ [0, 2π] rad",
+      derivLabel: "Parametric Derivatives (dx/dt, dy/dt)",
+      paramLabel: "Eccentric Angle (t rad)",
+      paramMin: 0, paramMax: 6.28, paramStep: 0.01, paramDefault: 0.85,
+      aLabel: "Semi-Major Axis (a)", aMin: 1.0, aMax: 4.2, aStep: 0.05, aDefault: 3.0,
+      hasB: true,
+      bLabel: "Semi-Minor Axis (b)", bMin: 0.6, bMax: 3.2, bStep: 0.05, bDefault: 1.6,
+      tRange: [0, Math.PI * 2],
+      eval(t, a, b) {
+        const x = a * Math.cos(t);
+        const y = b * Math.sin(t);
+        const dx = -a * Math.sin(t);
+        const dy = b * Math.cos(t);
+        const ddx = -a * Math.cos(t);
+        const ddy = -b * Math.sin(t);
+        return { x, y, dx, dy, ddx, ddy, derivText: `dx/dt = ${dx.toFixed(4)},  dy/dt = ${dy.toFixed(4)}` };
+      }
+    },
+    catenary: {
+      title: "Catenary",
+      badge: "HYPERBOLIC y = a cosh(x/a)",
+      modeText: "CARTESIAN HYPERBOLIC",
+      eq: "y = a · cosh(x / a)",
+      rhoFormula: "ρ = a · cosh²(x / a) = y² / a",
+      desc: "Shape assumed by a uniform flexible chain hanging under its own weight. At any point, the radius of curvature equals the length of the normal segment to the x-axis.",
+      domainText: "Parameter Domain: x ∈ [-3.5, 3.5]",
+      derivLabel: "Derivatives (dy/dx, d²y/dx²)",
+      paramLabel: "Point X-Coordinate (x)",
+      paramMin: -3.5, paramMax: 3.5, paramStep: 0.01, paramDefault: 1.2,
+      aLabel: "Catenary Parameter (a)", aMin: 0.5, aMax: 2.5, aStep: 0.05, aDefault: 1.2,
+      hasB: false,
+      tRange: [-4.0, 4.0],
+      eval(t, a) {
+        const x = t;
+        const y = a * Math.cosh(t / a);
+        const dx = 1;
+        const dy = Math.sinh(t / a);
+        const ddx = 0;
+        const ddy = Math.cosh(t / a) / a;
+        return { x, y, dx, dy, ddx, ddy, derivText: `dy/dx = ${dy.toFixed(4)},  d²y/dx² = ${ddy.toFixed(4)}` };
+      }
+    },
+    cardioid: {
+      title: "Cardioid",
+      badge: "POLAR r = a(1 + cos θ)",
+      modeText: "POLAR CURVE",
+      eq: "r = a(1 + cos θ)",
+      rhoFormula: "ρ = (r² + r'²)^(3/2) / |r² + 2r'² - r·r''| = (4a/3)cos(θ/2)",
+      desc: "Heart-shaped polar curve formed by rolling a circle around an equal fixed circle. Used in acoustic cardioid microphone pickup patterns and rotary cam mechanisms.",
+      domainText: "Parameter Domain: θ ∈ [-2.7, 2.7] rad",
+      derivLabel: "Polar Derivatives (dr/dθ, d²r/dθ²)",
+      paramLabel: "Polar Angle (θ rad)",
+      paramMin: -2.7, paramMax: 2.7, paramStep: 0.01, paramDefault: 0.9,
+      aLabel: "Base Scale (a)", aMin: 0.6, aMax: 2.2, aStep: 0.05, aDefault: 1.3,
+      hasB: false,
+      tRange: [-2.95, 2.95],
+      eval(t, a) {
+        const r = a * (1 + Math.cos(t));
+        const dr = -a * Math.sin(t);
+        const ddr = -a * Math.cos(t);
+        const c = Math.cos(t), s = Math.sin(t);
+        const x = r * c;
+        const y = r * s;
+        const dx = dr * c - r * s;
+        const dy = dr * s + r * c;
+        const ddx = (ddr - r) * c - 2 * dr * s;
+        const ddy = (ddr - r) * s + 2 * dr * c;
+        return { x, y, dx, dy, ddx, ddy, derivText: `dr/dθ = ${dr.toFixed(4)},  d²r/dθ² = ${ddr.toFixed(4)}` };
+      }
+    }
+  };
+
+  // Application state
+  let state = {
+    curveKey: "parabola",
+    t: 1.0,
+    a: 0.5,
+    b: 1.6,
+    scale: 68, // pixels per world unit
+    offsetX: 0,
+    offsetY: 110,
+    animating: false,
+    animDir: 1,
+    showLabels: true,
+    showOsculating: true,
+    showRadiusLine: true,
+    showVectors: true,
+    showEvolute: true,
+    showProjections: true,
+    isDragging: false,
+    dragStartX: 0,
+    dragStartY: 0
+  };
+
+  // Compute curvature metrics from parametric derivatives
+  function computeGeometry(t) {
+    const cfg = CURVES[state.curveKey];
+    const d = cfg.eval(t, state.a, state.b);
+    const speedSq = d.dx * d.dx + d.dy * d.dy;
+    const speed = Math.sqrt(speedSq);
+    const cross = d.dx * d.ddy - d.dy * d.ddx;
+    const absCross = Math.abs(cross);
+
+    const rho = absCross > 1e-7 ? Math.pow(speedSq, 1.5) / absCross : 9999;
+    const kappa = rho > 0 ? 1 / rho : 0;
+
+    // Unit tangent T
+    const tx = speed > 1e-9 ? d.dx / speed : 1;
+    const ty = speed > 1e-9 ? d.dy / speed : 0;
+
+    // Principal unit normal N pointing toward center of curvature
+    const sign = cross >= 0 ? 1 : -1;
+    const nx = -sign * ty;
+    const ny = sign * tx;
+
+    // Center of curvature C(alpha, beta)
+    const cx = d.x + rho * nx;
+    const cy = d.y + rho * ny;
+
+    return { ...d, rho, kappa, tx, ty, nx, ny, cx, cy };
+  }
+
+  // Coordinate transforms
+  function worldToScreen(wx, wy) {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    return {
+      sx: w / 2 + state.offsetX + wx * state.scale,
+      sy: h / 2 + state.offsetY - wy * state.scale
+    };
+  }
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = wrapper.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, label) {
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = 9;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+
+    if (state.showLabels && label) {
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.fillText(label, x2 + 8, y2 - 6);
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Grid & Axes
+    const origin = worldToScreen(0, 0);
+    const step = state.scale >= 45 ? 1 : 2;
+    const minWX = Math.floor((-w / 2 - state.offsetX) / state.scale) - 1;
+    const maxWX = Math.ceil((w / 2 - state.offsetX) / state.scale) + 1;
+    const minWY = Math.floor((state.offsetY - h / 2) / state.scale) - 1;
+    const maxWY = Math.ceil((state.offsetY + h / 2) / state.scale) + 1;
+
+    ctx.lineWidth = 1;
+    for (let gx = minWX; gx <= maxWX; gx++) {
+      if (gx % step !== 0) continue;
+      const sx = worldToScreen(gx, 0).sx;
+      ctx.strokeStyle = gx === 0 ? "rgba(148, 163, 184, 0.5)" : "rgba(51, 65, 85, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, h);
+      ctx.stroke();
+
+      if (state.showLabels && gx !== 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(gx, sx - 6, Math.min(Math.max(origin.sy + 14, 14), h - 6));
+      }
+    }
+
+    for (let gy = minWY; gy <= maxWY; gy++) {
+      if (gy % step !== 0) continue;
+      const sy = worldToScreen(0, gy).sy;
+      ctx.strokeStyle = gy === 0 ? "rgba(148, 163, 184, 0.5)" : "rgba(51, 65, 85, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(0, sy);
+      ctx.lineTo(w, sy);
+      ctx.stroke();
+
+      if (state.showLabels && gy !== 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(gy, Math.min(Math.max(origin.sx + 6, 6), w - 22), sy + 4);
+      }
+    }
+
+    if (state.showLabels) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 12px ui-monospace, monospace";
+      ctx.fillText("+X", w - 24, Math.min(Math.max(origin.sy - 8, 16), h - 10));
+      ctx.fillText("+Y", Math.min(Math.max(origin.sx + 8, 10), w - 26), 18);
+    }
+
+    const cfg = CURVES[state.curveKey];
+    const [tMin, tMax] = cfg.tRange;
+    const samples = 240;
+
+    // 2. Evolute Curve (Locus of Centers of Curvature)
+    if (state.showEvolute) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(167, 139, 250, 0.65)";
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= samples; i++) {
+        const ti = tMin + (i / samples) * (tMax - tMin);
+        const gi = computeGeometry(ti);
+        if (gi.rho > 40) { started = false; continue; }
+        const pt = worldToScreen(gi.cx, gi.cy);
+        if (!started) {
+          ctx.moveTo(pt.sx, pt.sy);
+          started = true;
+        } else {
+          ctx.lineTo(pt.sx, pt.sy);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Main Engineering Curve
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= samples; i++) {
+      const ti = tMin + (i / samples) * (tMax - tMin);
+      const d = cfg.eval(ti, state.a, state.b);
+      const pt = worldToScreen(d.x, d.y);
+      if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+      else ctx.lineTo(pt.sx, pt.sy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Active Point Geometry
+    const g = computeGeometry(state.t);
+    const pScreen = worldToScreen(g.x, g.y);
+    const cScreen = worldToScreen(g.cx, g.cy);
+
+    // 4. Coordinate Projections
+    if (state.showProjections) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(pScreen.sx, pScreen.sy);
+      ctx.lineTo(pScreen.sx, origin.sy);
+      ctx.moveTo(pScreen.sx, pScreen.sy);
+      ctx.lineTo(origin.sx, pScreen.sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Osculating Circle
+    if (state.showOsculating && g.rho < 80) {
+      ctx.save();
+      ctx.strokeStyle = "#f59e0b";
+      ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cScreen.sx, cScreen.sy, g.rho * state.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Radius Segment CP
+    if (state.showRadiusLine && g.rho < 80) {
+      ctx.save();
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cScreen.sx, cScreen.sy);
+      ctx.lineTo(pScreen.sx, pScreen.sy);
+      ctx.stroke();
+
+      if (state.showLabels) {
+        const midX = (cScreen.sx + pScreen.sx) / 2;
+        const midY = (cScreen.sy + pScreen.sy) / 2;
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 12px ui-monospace, monospace";
+        ctx.fillText(`ρ = ${g.rho.toFixed(2)}`, midX + 6, midY - 6);
+      }
+      ctx.restore();
+    }
+
+    // 7. Unit Tangent T and Principal Normal N
+    if (state.showVectors) {
+      const vecLen = 1.05;
+      const tEnd = worldToScreen(g.x + g.tx * vecLen, g.y + g.ty * vecLen);
+      const nEnd = worldToScreen(g.x + g.nx * vecLen, g.y + g.ny * vecLen);
+      drawArrow(pScreen.sx, pScreen.sy, tEnd.sx, tEnd.sy, "#10b981", "T̂");
+      drawArrow(pScreen.sx, pScreen.sy, nEnd.sx, nEnd.sy, "#a78bfa", "N̂");
+    }
+
+    // 8. Center of Curvature C & Point P Markers
+    if (g.rho < 80) {
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(cScreen.sx, cScreen.sy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0b1120";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (state.showLabels) {
+        ctx.fillStyle = "#fda4af";
+        ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.fillText(`C(${g.cx.toFixed(2)}, ${g.cy.toFixed(2)})`, cScreen.sx + 9, cScreen.sy + 4);
+      }
+    }
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(pScreen.sx, pScreen.sy, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (state.showLabels) {
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.fillText(`P(${g.x.toFixed(2)}, ${g.y.toFixed(2)})`, pScreen.sx + 10, pScreen.sy - 8);
+    }
+
+    // Update UI Readouts
+    document.getElementById("hudPoint").textContent = `P(x, y) = (${g.x.toFixed(2)}, ${g.y.toFixed(2)})`;
+    document.getElementById("hudRho").textContent = `ρ = ${g.rho.toFixed(2)}`;
+    document.getElementById("hudCenter").textContent = `C(α, β) = (${g.cx.toFixed(2)}, ${g.cy.toFixed(2)})`;
+
+    document.getElementById("valRho").textContent = g.rho.toFixed(4);
+    document.getElementById("valKappa").textContent = g.kappa.toFixed(4);
+    document.getElementById("valP").textContent = `(${g.x.toFixed(2)}, ${g.y.toFixed(2)})`;
+    document.getElementById("valC").textContent = `(${g.cx.toFixed(2)}, ${g.cy.toFixed(2)})`;
+    document.getElementById("valDerivs").textContent = g.derivText;
+  }
+
+  function loadCurve(key) {
+    state.curveKey = key;
+    const cfg = CURVES[key];
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.curve === key);
+    });
+
+    document.getElementById("curveTitle").textContent = cfg.title;
+    document.getElementById("curveFormBadge").textContent = cfg.badge;
+    document.getElementById("modeStatus").textContent = `${cfg.modeText} • Drag: Pan • Scroll: Zoom`;
+    document.getElementById("curveEquation").textContent = cfg.eq;
+    document.getElementById("rhoFormulaBox").textContent = cfg.rhoFormula;
+    document.getElementById("curveDesc").textContent = cfg.desc;
+    document.getElementById("curveDomain").textContent = cfg.domainText;
+    document.getElementById("derivLabel").textContent = cfg.derivLabel;
+
+    const pSlider = document.getElementById("paramSlider");
+    pSlider.min = cfg.paramMin;
+    pSlider.max = cfg.paramMax;
+    pSlider.step = cfg.paramStep;
+    state.t = cfg.paramDefault;
+    pSlider.value = state.t;
+    document.getElementById("paramLabel").textContent = cfg.paramLabel;
+    document.getElementById("paramVal").textContent = state.t.toFixed(2);
+
+    const aSlider = document.getElementById("shapeASlider");
+    aSlider.min = cfg.aMin;
+    aSlider.max = cfg.aMax;
+    aSlider.step = cfg.aStep;
+    state.a = cfg.aDefault;
+    aSlider.value = state.a;
+    document.getElementById("shapeALabel").textContent = cfg.aLabel;
+    document.getElementById("shapeAVal").textContent = state.a.toFixed(2);
+
+    const bGroup = document.getElementById("shapeBGroup");
+    if (cfg.hasB) {
+      bGroup.style.display = "block";
+      const bSlider = document.getElementById("shapeBSlider");
+      bSlider.min = cfg.bMin;
+      bSlider.max = cfg.bMax;
+      bSlider.step = cfg.bStep;
+      state.b = cfg.bDefault;
+      bSlider.value = state.b;
+      document.getElementById("shapeBLabel").textContent = cfg.bLabel;
+      document.getElementById("shapeBVal").textContent = state.b.toFixed(2);
+    } else {
+      bGroup.style.display = "none";
+    }
+
+    resetCamera();
+  }
+
+  function resetCamera() {
+    state.scale = 68;
+    state.offsetX = 0;
+    state.offsetY = (state.curveKey === "parabola" || state.curveKey === "catenary" || state.curveKey === "cycloid") ? 130 : 20;
+    render();
+  }
+
+  // Event Listeners
+  document.getElementById("curveTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-btn");
+    if (btn) loadCurve(btn.dataset.curve);
+  });
+
+  document.getElementById("paramSlider").addEventListener("input", (e) => {
+    state.t = parseFloat(e.target.value);
+    document.getElementById("paramVal").textContent = state.t.toFixed(2);
+    render();
+  });
+
+  document.getElementById("shapeASlider").addEventListener("input", (e) => {
+    state.a = parseFloat(e.target.value);
+    document.getElementById("shapeAVal").textContent = state.a.toFixed(2);
+    render();
+  });
+
+  document.getElementById("shapeBSlider").addEventListener("input", (e) => {
+    state.b = parseFloat(e.target.value);
+    document.getElementById("shapeBVal").textContent = state.b.toFixed(2);
+    render();
+  });
+
+  document.getElementById("btnResetParams").addEventListener("click", () => {
+    loadCurve(state.curveKey);
+  });
+
+  document.getElementById("btnResetView").addEventListener("click", resetCamera);
+
+  document.getElementById("btnLabels").addEventListener("click", (e) => {
+    state.showLabels = !state.showLabels;
+    e.target.textContent = `Labels: ${state.showLabels ? "ON" : "OFF"}`;
+    e.target.classList.toggle("active", state.showLabels);
+    render();
+  });
+
+  document.getElementById("btnAnimate").addEventListener("click", (e) => {
+    state.animating = !state.animating;
+    e.target.textContent = state.animating ? "⏸ Pause Sweep" : "▶ Animate Sweep";
+    e.target.classList.toggle("active", state.animating);
+  });
+
+  [
+    ["chkOsculating", "showOsculating"],
+    ["chkRadiusLine", "showRadiusLine"],
+    ["chkVectors", "showVectors"],
+    ["chkEvolute", "showEvolute"],
+    ["chkProjections", "showProjections"]
+  ].forEach(([id, prop]) => {
+    document.getElementById(id).addEventListener("change", (e) => {
+      state[prop] = e.target.checked;
+      render();
+    });
+  });
+
+  // Pan & Zoom
+  wrapper.addEventListener("mousedown", (e) => {
+    state.isDragging = true;
+    state.dragStartX = e.clientX - state.offsetX;
+    state.dragStartY = e.clientY - state.offsetY;
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!state.isDragging) return;
+    state.offsetX = e.clientX - state.dragStartX;
+    state.offsetY = e.clientY - state.dragStartY;
+    render();
+  });
+
+  window.addEventListener("mouseup", () => {
+    state.isDragging = false;
+  });
+
+  wrapper.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+    state.scale = Math.min(Math.max(state.scale * zoomFactor, 18), 260);
+    render();
+  }, { passive: false });
+
+  // Animation loop
+  function tick() {
+    if (state.animating) {
+      const cfg = CURVES[state.curveKey];
+      const step = (cfg.paramMax - cfg.paramMin) / 260;
+      state.t += step * state.animDir;
+      if (state.t >= cfg.paramMax) {
+        state.t = cfg.paramMax;
+        state.animDir = -1;
+      } else if (state.t <= cfg.paramMin) {
+        state.t = cfg.paramMin;
+        state.animDir = 1;
+      }
+      document.getElementById("paramSlider").value = state.t;
+      document.getElementById("paramVal").textContent = state.t.toFixed(2);
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+    render();
+  });
+
+  resizeCanvas();
+  loadCurve("parabola");
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
